@@ -1,4 +1,7 @@
 import math
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 import random
 import pygame
 import requests
@@ -7,6 +10,18 @@ from io import BytesIO
 from geopy.distance import geodesic
 import sqlite3
 from datetime import datetime
+
+import sys
+root = Path(sys.executable if getattr(sys, 'frozen', False) else __file__).resolve().parent
+os.chdir(root)
+load_dotenv(root / '.env')
+YANDEX_API_KEY = os.getenv('YANDEX_API_KEY', '').strip()
+if not YANDEX_API_KEY:
+    message = 'Укажите YANDEX_API_KEY в файле .env рядом с приложением'
+    if getattr(sys, 'frozen', False):
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, message, 'DuckCapitals', 0x10)
+    raise SystemExit(message)
 
 pygame.init()
 
@@ -28,12 +43,8 @@ with open('Materials/names.txt', 'r', encoding="UTF-8") as file:
     image_descriptions = [eval(line.strip()) for line in file.readlines()]
 
 
-def read_api_key():
-    from API_KEY import YANDEX_API_KEY
-    return YANDEX_API_KEY
-
-
-YANDEX_API_KEY = read_api_key()
+with sqlite3.connect('time.sqlite') as db:
+    db.execute('CREATE TABLE IF NOT EXISTS days (day TEXT, winstreak TEXT)')
 
 global_winstreak = 0
 

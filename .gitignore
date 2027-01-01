@@ -1,0 +1,9 @@
+.env
+API_KEY.py
+__pycache__/
+*.py[cod]
+/build/
+/dist/
+/main.exe
+/time.sqlite
+/Materials/history.txt
