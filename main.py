@@ -16,8 +16,9 @@ root = Path(sys.executable if getattr(sys, 'frozen', False) else __file__).resol
 os.chdir(root)
 load_dotenv(root / '.env')
 YANDEX_API_KEY = os.getenv('YANDEX_API_KEY', '').strip()
-if not YANDEX_API_KEY:
-    message = 'Укажите YANDEX_API_KEY в файле .env рядом с приложением'
+YANDEX_STATIC_API_KEY = os.getenv('YANDEX_STATIC_API_KEY', '').strip()
+if not YANDEX_API_KEY or not YANDEX_STATIC_API_KEY:
+    message = 'Укажите YANDEX_API_KEY и YANDEX_STATIC_API_KEY в файле .env рядом с приложением'
     if getattr(sys, 'frozen', False):
         import ctypes
         ctypes.windll.user32.MessageBoxW(None, message, 'DuckCapitals', 0x10)
@@ -100,8 +101,9 @@ def get_top_winstreaks():
 
 
 def get_coordinates(place):
-    url = f'https://geocode-maps.yandex.ru/1.x/?geocode={place}&format=json&apikey={YANDEX_API_KEY}'
-    response = requests.get(url)
+    response = requests.get('https://geocode-maps.yandex.ru/v1', params={
+        'geocode': place, 'format': 'json', 'lang': 'ru_RU', 'apikey': YANDEX_API_KEY
+    }, timeout=15)
     data = response.json()
 
     if data['response']['GeoObjectCollection']['featureMember']:
@@ -114,8 +116,10 @@ def get_coordinates(place):
 
 def get_map_image():
     lat, lon = 50.0, 10.0
-    static_map_url = f"https://static-maps.yandex.ru/1.x/?lang=ru_RU&ll={lon},{lat}&spn=25.0,20.0&size=650,450&l=map"
-    response = requests.get(static_map_url)
+    response = requests.get('https://static-maps.yandex.ru/v1', params={
+        'apikey': YANDEX_STATIC_API_KEY, 'lang': 'ru_RU', 'll': f'{lon},{lat}',
+        'spn': '25.0,20.0', 'size': '650,450'
+    }, timeout=15)
 
     image_data = BytesIO(response.content)
     map_image = pygame.image.load(image_data)
